@@ -15,8 +15,11 @@ class S3Storage:
                 if not obj["Key"].endswith("/"):
                     yield obj["Key"]
 
-    def download(self, key:str, dest_dir: str) -> Path:
-        dest = Path(dest_dir) / Path(key).name
+    def download(self, key: str, dest_dir: str) -> Path:
+        base = Path(dest_dir).resolve()
+        dest = (base / key).resolve()
+        if not dest.is_relative_to(base):
+            raise ValueError(f"Refusing to download key outside {base}: {key}")
         dest.parent.mkdir(parents=True, exist_ok=True)
         self.s3.download_file(self.bucket, key, str(dest))
         return dest

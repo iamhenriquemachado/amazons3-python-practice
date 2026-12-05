@@ -2,10 +2,10 @@ import logging
 import boto3
 from dotenv import load_dotenv
 
-from config import load_settings
-from storage import S3Storage
-from pipeline import run
-from processing import process_file
+from s3_pipeline.config import load_settings
+from s3_pipeline.storage import S3Storage
+from s3_pipeline.pipeline import run
+from s3_pipeline.processing import process_file
 
 def main() -> None:
     load_dotenv()  
