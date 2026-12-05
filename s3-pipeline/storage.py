@@ -10,14 +10,10 @@ class S3Storage:
 
     def list_keys(self, prefix: str):
         paginator = self.s3.get_paginator('list_objects_v2')
-        page_iterator = paginator.paginate(Bucket=self.bucket, Prefix=prefix)
-
-        keys = []
-        for page in page_iterator:
-            if 'Contents' in page:
-                for obj in page['Contents']:
-                    keys.append(obj['Key'])
-        return keys
+        for page in paginator.paginate(Bucket=self.bucket, Prefix=prefix):
+            for obj in page.get("Contents", []):
+                if not obj["Key"].endswith("/"):
+                    yield obj["Key"]
 
     def download(self, key:str, dest_dir: str) -> Path:
         dest = Path(dest_dir) / Path(key).name
@@ -31,3 +27,5 @@ class S3Storage:
             Bucket=self.bucket,
             Key=dest_key
         )
+        self.s3.delete_object(Bucket=self.bucket, Key=source_key)
+        logger.info("Moved %s -> %s", source_key, dest_key)

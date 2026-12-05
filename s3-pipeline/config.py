@@ -20,5 +20,5 @@ def load_settings() -> Settings:
         staging_prefix=os.environ.get("S3_STAGING_PREFIX", "staging/"),
         archive_prefix=os.environ.get("S3_ARCHIVE_PREFIX", "archive/"),
         error_prefix=os.environ.get("S3_ERROR_PREFIX", "error/"),
-        local_storage_dir=os.environ.get("LOCAL_STORAGE_DIR", "data/tmp")
+        local_storage_dir=os.environ.get("LOCAL_STORAGE_DIR", "data/temp")
     )
