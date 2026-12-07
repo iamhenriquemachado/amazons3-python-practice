@@ -8,6 +8,8 @@ class Settings:
     archive_prefix: str
     error_prefix: str
     local_storage_dir: str
+    # Name of the Secrets Manager secret holding the Slack webhook (not the URL itself).
+    slack_secret_id: str | None = None
 
 
 def load_settings() -> Settings:
@@ -20,5 +22,6 @@ def load_settings() -> Settings:
         staging_prefix=os.environ.get("S3_STAGING_PREFIX", "staging/"),
         archive_prefix=os.environ.get("S3_ARCHIVE_PREFIX", "archive/"),
         error_prefix=os.environ.get("S3_ERROR_PREFIX", "error/"),
-        local_storage_dir=os.environ.get("LOCAL_STORAGE_DIR", "data/temp")
+        local_storage_dir=os.environ.get("LOCAL_STORAGE_DIR", "data/temp"),
+        slack_secret_id=os.environ.get("SLACK_SECRET_ID") or None,
     )

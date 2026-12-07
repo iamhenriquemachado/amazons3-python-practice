@@ -47,3 +47,25 @@ def test_local_temp_files_are_cleaned_up(s3, storage, settings, tmp_path):
     run(storage, settings, process_file)
 
     assert [p for p in tmp_path.rglob("*") if p.is_file()] == []
+
+
+def test_on_error_is_called_only_for_failed_files(s3, storage, settings):
+    s3.put_object(Bucket=BUCKET, Key="staging/ok.csv", Body=b"id\n1\n")
+    s3.put_object(Bucket=BUCKET, Key="staging/bad.txt", Body=b"x")
+    failed = []
+
+    run(storage, settings, process_file, on_error=failed.append)
+
+    assert failed == ["staging/bad.txt"]
+
+
+def test_failing_notifier_does_not_stop_the_run(s3, storage, settings):
+    s3.put_object(Bucket=BUCKET, Key="staging/a.txt", Body=b"x")
+    s3.put_object(Bucket=BUCKET, Key="staging/b.csv", Body=b"id\n1\n")
+
+    def broken_notifier(key):
+        raise RuntimeError("webhook down")
+
+    run(storage, settings, process_file, on_error=broken_notifier)
+
+    assert keys(storage) == ["archive/b.csv", "error/a.txt"]
